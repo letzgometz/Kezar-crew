@@ -80,7 +80,9 @@
   .ghead .gt{font-weight:800;font-size:13px;letter-spacing:.1em;text-transform:uppercase}
   .ghead .gr{margin-left:auto;font-size:11px;color:var(--mute);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
   .exli{padding:2px 16px 12px}
-  .exrow{display:flex;align-items:center;gap:11px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+  .exrow{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.04);cursor:pointer}
+  .exrow:active{opacity:.6}
+  .swapico{color:var(--mute);font-size:15px;flex:0 0 auto;margin-left:10px}
   .exrow:last-child{border-bottom:0}
   .exn{width:19px;height:19px;border-radius:5px;border:1px solid var(--edge);color:var(--mute);
     font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
@@ -168,6 +170,23 @@
 
   .toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:var(--surface2);
     border:1px solid var(--edge);color:var(--cream);padding:10px 16px;border-radius:10px;font-size:13px;z-index:60;display:none;max-width:90vw;text-align:center}
+
+  /* swap sheet */
+  .sheet{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+  .sheet-panel{background:var(--surface);border:1px solid var(--edge);border-bottom:0;border-radius:18px 18px 0 0;
+    width:100%;max-width:560px;max-height:82vh;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+  .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;border-bottom:1px solid var(--edge)}
+  .sheet-title{font-family:var(--f);font-size:20px;font-weight:800;text-transform:uppercase;letter-spacing:-.01em;margin-top:3px}
+  .sheet-x{background:var(--surface2);border:1px solid var(--edge);color:var(--cream);width:38px;height:38px;border-radius:50%;
+    font-size:15px;cursor:pointer;flex:0 0 auto}
+  .sheet-list{overflow:auto;padding:10px 12px 16px}
+  .swap-opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--surface2);border:1px solid var(--edge);
+    color:var(--cream);border-radius:11px;padding:14px 15px;margin:7px 0;font-size:16px;font-weight:600;cursor:pointer}
+  .swap-opt:active{transform:scale(.99)}
+  .swap-opt.current{border-color:var(--lime);background:var(--panel-2)}
+  .swap-opt.shuffle{background:var(--lime);border-color:var(--lime);color:var(--ink);font-weight:800;justify-content:center}
+  .cur-tag{margin-left:auto;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--lime);font-weight:800}
+  .swap-empty{padding:22px 16px;text-align:center;color:var(--mute);font-size:14px}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -200,21 +219,32 @@ const DEFAULT_EX = [
   ["Squats","lower"],["Jumping squats","lower"],["Squat with kick","lower"],["Lunges","lower"],
   ["Side lunges","lower"],["Step-ups","lower"],["Calf raises","lower"],["Glute bridges","lower"],
   ["Fire hydrants","lower"],["Toe touches (toe reach)","lower"],
+  ["Reverse lunges","lower"],["Curtsy lunges","lower"],["Jumping lunges","lower"],["Wall sit","lower"],
+  ["Sumo squats","lower"],["Squat pulses","lower"],["Single-leg glute bridge","lower"],["Donkey kicks","lower"],
+  ["Lateral lunges","lower"],["Good mornings","lower"],
   // core
   ["Plank","core"],["Side plank","core"],["Side plank reach-through","core"],["Side plank leg lift","core"],
   ["Leg lifts","core"],["Sit-ups","core"],["Heel touches","core"],["Crunches","core"],["Dead bug","core"],
   ["Bicycle crunches","core"],["Bird dog","core"],["Superman","core"],["Scissor kicks","core"],
   ["Flutter kicks","core"],["Plank walk-out","core"],["Walking plank","core"],["Plank jacks","core"],
   ["Hip rainbows","core"],["Beast hold","core"],["Suitcase march","core"],
+  ["Russian twists","core"],["V-ups","core"],["Hollow hold","core"],["Reverse crunches","core"],
+  ["Plank shoulder taps","core"],["Toe taps","core"],["Boat hold","core"],["Windshield wipers","core"],
+  ["Mountain climber twists","core"],["Side plank dips","core"],
   // upper
   ["Push-ups","upper"],["Shoulder-touch push-ups","upper"],["Knee-to-elbow push-ups","upper"],
   ["Dips","upper"],["Plank press-ups","upper"],
+  ["Pike push-ups","upper"],["Diamond push-ups","upper"],["Wide push-ups","upper"],
+  ["Inchworm","upper"],["Crab toe touches","upper"],["Up-down planks","upper"],
   // cardio
   ["Mountain climbers","cardio"],["Jumping jacks","cardio"],["High knees","cardio"],["Shuffle","cardio"],
   ["Heisman","cardio"],["Grapevine","cardio"],["Basketball shuffle","cardio"],["Football feet","cardio"],
   ["Line jumps","cardio"],["Burpees","cardio"],["Ski jumps","cardio"],["Cross jacks","cardio"],
   ["Squat jacks","cardio"],["Front kicks","cardio"],["Side kicks","cardio"],["Surf pop-ups","cardio"],
   ["Bear crawl","cardio"],
+  ["Speed skaters","cardio"],["Tuck jumps","cardio"],["Squat thrusts","cardio"],["Butt kicks","cardio"],
+  ["Star jumps","cardio"],["Broad jumps","cardio"],["Power lunges","cardio"],["Sprawls","cardio"],
+  ["Lateral bounds","cardio"],["Plank jack to squat","cardio"],
   // equipment (off by default)
   ["Pull-ups","upper",true],["Band lat pulls","upper",true],["Bicep curls","upper",true],
   ["Shoulder press","upper",true],["Tricep lifts","upper",true],["Medicine-ball push","upper",true],
@@ -560,6 +590,45 @@ function updateRunFrame(){
 const V=()=>document.getElementById("view");
 function el(t,c,h){const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
 
+function openSwap(g,i){
+  const cur=workout[g][i];
+  const catName=CAT[cur.cat];
+  const inCat=pool().filter(e=>e.cat===cur.cat);
+  const usedHere=new Set(workout[g].map(x=>x.name));
+  const alts=inCat.filter(e=> e.name===cur.name || !usedHere.has(e.name));
+
+  const overlay=el("div","sheet");
+  const panel=el("div","sheet-panel");
+  panel.innerHTML=`<div class="sheet-head">
+      <div><div class="eyebrow">Swap this move · ${catName}</div><div class="sheet-title">${cur.name}</div></div>
+      <button class="sheet-x" aria-label="Close">✕</button></div>`;
+  const list=el("div","sheet-list");
+
+  const others=inCat.filter(e=>e.name!==cur.name && !usedHere.has(e.name));
+  if(others.length){
+    const sh=el("button","swap-opt shuffle",`↻  Surprise me — random ${catName.toLowerCase()}`);
+    sh.onclick=()=>{ const p=others[Math.floor(Math.random()*others.length)]; workout[g][i]={name:p.name,cat:p.cat}; store(); overlay.remove(); render(); toast("Swapped in "+p.name); };
+    list.appendChild(sh);
+  }
+  if(alts.length<=1 && !others.length){
+    list.appendChild(el("div","swap-empty",`No other ${catName.toLowerCase()} moves are turned on. Enable more in the Exercises tab, then try again.`));
+  }
+  alts.forEach(e=>{
+    const isCur=e.name===cur.name;
+    const b=el("button","swap-opt"+(isCur?" current":""),
+      `<span>${e.name}</span>${isCur?'<span class="cur-tag">current</span>':''}`);
+    if(!isCur) b.onclick=()=>{ workout[g][i]={name:e.name,cat:e.cat}; store(); overlay.remove(); render(); toast("Swapped in "+e.name); };
+    else b.onclick=()=>overlay.remove();
+    list.appendChild(b);
+  });
+
+  panel.appendChild(list);
+  overlay.appendChild(panel);
+  overlay.onclick=(ev)=>{ if(ev.target===overlay) overlay.remove(); };
+  panel.querySelector(".sheet-x").onclick=()=>overlay.remove();
+  document.body.appendChild(overlay);
+}
+
 function renderWorkout(){
   const v=V(); v.innerHTML="";
   if(!workout) generate();
@@ -589,8 +658,13 @@ function renderWorkout(){
     g.appendChild(el("div","ghead",
       `<div class="gtag">${gi+1}</div><div class="gt">Workout ${gi+1}</div><div class="gr">×${S.rounds} rounds</div>`));
     const li=el("div","exli");
-    grp.forEach((ex,i)=> li.appendChild(el("div","exrow",
-      `<div class="exn">${i+1}</div><div class="exname">${ex.name}</div><div class="excat cat-${ex.cat}">${CAT[ex.cat]}</div>`)));
+    grp.forEach((ex,i)=>{
+      const row=el("div","exrow",
+        `<div class="exn">${i+1}</div><div class="exname">${ex.name}</div><div class="excat cat-${ex.cat}">${CAT[ex.cat]}</div><div class="swapico">⇄</div>`);
+      row.title="Tap to swap";
+      row.onclick=()=>openSwap(gi,i);
+      li.appendChild(row);
+    });
     g.appendChild(li); gc.appendChild(g);
   });
   v.appendChild(gc);
@@ -608,7 +682,7 @@ function renderWorkout(){
 
   const hint=el("div","pad muted");
   hint.style.textAlign="center"; hint.style.fontSize="13px";
-  hint.innerHTML=`Voice ${S.voice?"on":"off"} · Sound ${S.sound?"on":"off"} — prop your phone up, hit start. It calls each exercise, the halfway mark, and counts you in.`;
+  hint.innerHTML=`Tap any exercise to swap it for a similar one. Voice ${S.voice?"on":"off"} · Sound ${S.sound?"on":"off"} — prop your phone up and hit start.`;
   v.appendChild(hint);
 }
 
@@ -677,6 +751,12 @@ function renderSettings(){
   c3.appendChild(el("hr","hr"));
   c3.appendChild(toggleRow("Voice coach","Calls exercises, halfway, countdown","voice"));
   c3.appendChild(voiceRow());
+  const refreshRow=el("div","set");
+  refreshRow.innerHTML=`<div class="lab"><b>Don't see a downloaded voice?</b><span>iOS hides some from apps — tap to re-check</span></div>`;
+  const rb=el("button","btn ghost","↻ Refresh"); rb.style.flex="0 0 auto"; rb.style.padding="11px 16px";
+  rb.onclick=()=>{ ensureAudio(); primeSpeech(); try{ speechSynthesis.getVoices(); }catch(e){}
+    setTimeout(()=>{ pickVoice(); render(); toast("Voice list refreshed."); }, 500); };
+  refreshRow.appendChild(rb); c3.appendChild(refreshRow);
   c3.appendChild(toggleRow("Beeps","Tones for countdown and go","sound"));
   const test=el("div","set");
   test.innerHTML=`<div class="lab"><b>Test audio</b><span>Tap to hear the current voice + a beep</span></div>`;
@@ -752,7 +832,7 @@ function render(){
 }
 document.querySelectorAll("nav button").forEach(b=> b.onclick=()=>{ TAB=b.dataset.tab; window.scrollTo(0,0); render(); });
 
-const VERSION = "1.0";
+const VERSION = "1.1";
 const BUILD = "Dec 21, 2026";
 try{ document.getElementById("ver").textContent = "v"+VERSION; }catch(e){}
 restore(); render();
