@@ -832,8 +832,14 @@ function render(){
 }
 document.querySelectorAll("nav button").forEach(b=> b.onclick=()=>{ TAB=b.dataset.tab; window.scrollTo(0,0); render(); });
 
-const VERSION = "1.1";
+const VERSION = "1.2";
 const BUILD = "Dec 21, 2026";
 try{ document.getElementById("ver").textContent = "v"+VERSION; }catch(e){}
 restore(); render();
+
+// Auto-updater: register a network-first service worker so the home-screen
+// app pulls the latest build on each open instead of serving a stale cache.
+if("serviceWorker" in navigator){
+  try{ navigator.serviceWorker.register("sw.js"); }catch(e){}
+}
 </script>
