@@ -222,7 +222,7 @@ const CAT = {lower:"Lower",core:"Core",upper:"Upper",cardio:"Cardio"};
 const CATDOT = {lower:"#CFE06B",core:"#2BB0C4",upper:"#F2A63C",cardio:"#FF5A3C"};
 
 /* ===================== STATE ===================== */
-const DEFAULTS = { exLen:45, rest:15, groupBreak:45, countIn:10, rounds:3, perGroup:4, groups:3,
+const DEFAULTS = { exLen:45, rest:15, groupBreak:30, countIn:10, rounds:3, perGroup:4, groups:3,
   balanced:true, includeEquip:false, voice:true, sound:true, voiceName:"" };
 let S = Object.assign({}, DEFAULTS);
 let LIB = DEFAULT_EX.map(([name,cat,equip])=>({name,cat,equip:!!equip,on:!equip}));
@@ -240,6 +240,7 @@ function store(){
 function restore(){
   try{
     const s=localStorage.getItem("kezar:settings"); if(s) S=Object.assign({},DEFAULTS,JSON.parse(s));
+    if(S._v!==2){ if(S.groupBreak===45) S.groupBreak=30; S._v=2; }  // migrate old 45s default to new 30s
     const l=localStorage.getItem("kezar:lib");
     if(l){
       const saved=JSON.parse(l), map={};
@@ -312,7 +313,7 @@ function buildSchedule(){
         const lastRound = (r===S.rounds-1);
         const lastGroup = (g===workout.length-1);
         if(lastEx && lastRound){
-          if(!lastGroup && S.groupBreak>0) push({type:"break",dur:S.groupBreak,label:"Group Break"});
+          if(!lastGroup && S.groupBreak>0) push({type:"break",dur:S.groupBreak,label:"Rest",g:g});
         } else if(S.rest>0){
           push({type:"rest",dur:S.rest,label:"Rest"});
         }
@@ -410,7 +411,7 @@ function enterSeg(seg, silentCountdown){
   // audio announce
   if(seg.type==="exercise"){ beep(990,0.16,0.33); say("Go! " + seg.name); }
   else if(seg.type==="rest"){ const n=nextExName(); say("Rest." + (n?" Next up, "+n:"")); }
-  else if(seg.type==="break"){ const n=nextExName(); beep(440,0.2,0.25); say("Group complete. Take a breather." + (n?" Next, "+n:"")); }
+  else if(seg.type==="break"){ const n=nextExName(); beep(440,0.2,0.25); say("Workout " + ((seg.g||0)+1) + " complete. Take a breather." + (n?" Next up, "+n:"")); }
   else if(seg.type==="countin"){ const n=nextExName(); say("Get ready." + (n?" First up, "+n:"")); }
   buildRunShell(seg);
 }
@@ -454,11 +455,11 @@ function advance(){
 function finishWorkout(){
   R.running=false; clearInterval(R.timer); unlockScreen();
   beep(680,0.14,0.3); setTimeout(()=>beep(880,0.16,0.3),150); setTimeout(()=>beep(1046,0.3,0.3),320);
-  say("That's the workout. Nice work, crew.");
+  say("Workout complete. For the win!");
   const run=document.getElementById("run"); run.className="on phase-done";
   run.innerHTML=`<div class="donewrap">
       <div class="d1">Workout<br>Complete</div>
-      <div class="d2">Nice work. ${workout?workout.length*S.rounds*S.perGroup:0} intervals done — go cool down with a lap of the stadium.</div>
+      <div class="d2">For the win! ${workout?workout.length*S.rounds*S.perGroup:0} intervals done — go cool down with a lap of the stadium.</div>
       <div class="rctrl" style="width:100%;max-width:360px"><button class="rbtn wide" id="doneClose">Done</button></div>
     </div>`;
   document.getElementById("doneClose").onclick=closeRun;
@@ -492,7 +493,7 @@ function buildRunShell(seg){
   const totalGroups=workout.length;
   const isEx = seg.type==="exercise";
   const phaseLabel = isEx?`Exercise ${(seg.i??0)+1} / ${S.perGroup}`
-      : seg.type==="rest"?"Rest" : seg.type==="break"?"Group Break" : "Get Ready";
+      : seg.type==="rest"?"Rest" : seg.type==="break"?`Workout ${(seg.g??0)+1} complete`.toUpperCase() : "Get Ready";
   const bigName = isEx?seg.name : (seg.label||"");
   const next = nextExName();
   const C=2*Math.PI*140;
@@ -502,7 +503,7 @@ function buildRunShell(seg){
   run.innerHTML=`
     <div class="rtop">
       <div class="gp">${groupDots}</div>
-      <div class="rounds">${isEx?`G${seg.g+1} · R${seg.r+1}/${S.rounds}`:''}
+      <div class="rounds">${isEx?`W${seg.g+1} · R${seg.r+1}/${S.rounds}`:''}
         <span style="display:flex;gap:6px;margin-left:6px">${isEx?roundDots:''}</span></div>
     </div>
     <div class="rphase">${phaseLabel}</div>
@@ -569,7 +570,7 @@ function renderWorkout(){
       </div>
       <div style="text-align:right">
         <div class="chips" style="justify-content:flex-end">
-          <span class="chip">${S.groups} groups</span>
+          <span class="chip">${S.groups} workouts</span>
           <span class="chip">${S.rounds} rounds</span>
           <span class="chip">${S.exLen}s work</span>
           <span class="chip">${S.rest}s rest</span>
@@ -583,7 +584,7 @@ function renderWorkout(){
   workout.forEach((grp,gi)=>{
     const g=el("div","group");
     g.appendChild(el("div","ghead",
-      `<div class="gtag">${gi+1}</div><div class="gt">Group ${gi+1}</div><div class="gr">×${S.rounds} rounds</div>`));
+      `<div class="gtag">${gi+1}</div><div class="gt">Workout ${gi+1}</div><div class="gr">×${S.rounds} rounds</div>`));
     const li=el("div","exli");
     grp.forEach((ex,i)=> li.appendChild(el("div","exrow",
       `<div class="exn">${i+1}</div><div class="exname">${ex.name}</div><div class="excat cat-${ex.cat}">${CAT[ex.cat]}</div>`)));
@@ -655,17 +656,17 @@ function renderSettings(){
   c1.appendChild(el("hr","hr"));
   c1.appendChild(stepper("Exercise length","How long each move runs","exLen",10,120,5,"sec"));
   c1.appendChild(stepper("Rest between moves","Transition time to switch","rest",0,60,5,"sec"));
-  c1.appendChild(stepper("Group break","Longer rest between groups","groupBreak",0,120,5,"sec"));
+  c1.appendChild(stepper("Rest between workouts","Breather between the workout blocks","groupBreak",0,120,5,"sec"));
   c1.appendChild(stepper("Count-in","Lead time before the first move","countIn",0,30,5,"sec"));
   v.appendChild(c1);
 
   const c2=el("div","card");
   c2.appendChild(el("div","pad eyebrow","Structure"));
   c2.appendChild(el("hr","hr"));
-  c2.appendChild(stepper("Groups","Sets of exercises","groups",1,6,1,""));
-  c2.appendChild(stepper("Exercises / group","Moves in each group","perGroup",2,6,1,""));
-  c2.appendChild(stepper("Rounds","Times you loop each group","rounds",1,6,1,""));
-  c2.appendChild(toggleRow("Balanced groups","One lower / core / upper / cardio per group","balanced"));
+  c2.appendChild(stepper("Workouts","Blocks of exercises in a session","groups",1,6,1,""));
+  c2.appendChild(stepper("Exercises / workout","Moves in each block","perGroup",2,6,1,""));
+  c2.appendChild(stepper("Rounds","Times you loop each workout","rounds",1,6,1,""));
+  c2.appendChild(toggleRow("Balanced workouts","One lower / core / upper / cardio per block","balanced"));
   v.appendChild(c2);
 
   const c3=el("div","card");
