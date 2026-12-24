@@ -224,7 +224,7 @@ const DEFAULT_EX = [
   ["Calf raises","lower","track","none","easy"],
   ["Donkey kicks","lower","track","none","easy"],
   ["Front kicks","lower","track","none","easy"],
-  ["Side Kicks","lower","track","none","easy"],
+  ["Side kicks","lower","track","none","easy"],
   ["Fire hydrants","lower","track","mat","easy"],
   ["Bridges","lower","track","mat","med"],
   ["Good mornings","lower","track","weights","easy"],
@@ -244,9 +244,9 @@ const DEFAULT_EX = [
   ["Toe touches","lower","track","none","easy"],
   ["Wall sit","lower","kupper","none","med"],
   ["Band: Squat lateral side steps (band at thigh)","lower","track","band","med"],
-  ["Band: lateral side steps (Band at calves)","lower","track","band","med"],
-  ["Band: Clamshells (Band at thigh)","lower","track","bandmat","med"],
-  ["Band: Hip felxor raise","lower","track","band","med"],
+  ["Band: Lateral side steps (band at calves)","lower","track","band","med"],
+  ["Band: Clamshells (band at thigh)","lower","track","bandmat","med"],
+  ["Band: Hip flexor raise","lower","track","band","med"],
   // core
   ["Beast hold","core","track","mat","hard"],
   ["Bicycle crunches","core","track","mat","hard"],
@@ -289,7 +289,7 @@ const DEFAULT_EX = [
   ["Medicine-ball push","upper","gym","gym","easy"],
   ["Pike push-ups","upper","track","mat","hard"],
   ["Plank press-ups","upper","track","mat","med"],
-  ["Aussie Pull-ups","upper","museum","none","hard"],
+  ["Aussie pull-ups","upper","museum","none","hard"],
   ["Pull-ups","upper","gym","gym","hard"],
   ["Push-ups","upper","track","mat","med"],
   ["Shoulder press","upper","track","weights","med"],
@@ -305,7 +305,7 @@ const DEFAULT_EX = [
   ["Level 1 drills","cardio","track","mat","hard"],
   ["Butt kicks","cardio","track","none","easy"],
   ["Cone sprints","cardio","track","none","hard"],
-  ["Cone Figure Eights","cardio","track","none","med"],
+  ["Cone figure eights","cardio","track","none","med"],
   ["Cross jacks","cardio","track","none","med"],
   ["Football feet","cardio","track","none","med"],
   ["Skip with high knee","cardio","track","none","easy"],
@@ -333,7 +333,7 @@ const DIFF = {easy:"Easy",med:"Medium",hard:"Hard"};
 const DIFFDOT = {easy:"#8FBF6A",med:"#F2A63C",hard:"#FF5A3C"};
 
 /* ===================== STATE ===================== */
-const DEFAULTS = { exLen:45, rest:15, groupBreak:30, countIn:10, rounds:3, perGroup:4, groups:3,
+const DEFAULTS = { exLen:45, rest:45, groupBreak:30, countIn:10, rounds:3, perGroup:4, groups:3,
   balanced:true, includeEquip:true, loc:"track", voice:true, sound:true, voiceName:"" };
 let S = Object.assign({}, DEFAULTS);
 let LIB = DEFAULT_EX.map(([name,cat,loc,equip,diff])=>({name,cat,loc,equip,diff,on:true}));
@@ -363,6 +363,7 @@ function restore(){
     const w=localStorage.getItem("kezar:workout"); if(w) workout=JSON.parse(w);
     // v1.4 library migration: new attributes -> regenerate; default to all-equipment + Kezar Track
     if(S._lib!==4){ workout=null; S.loc=S.loc||"track"; S.includeEquip=true; S._lib=4; }
+    if(!S._rest45){ S.rest=45; S._rest45=true; workout=null; }  // bump rest-between-moves default to 45s; regen for renamed moves
   }catch(e){}
 }
 function toast(m){ const t=document.getElementById("toast"); t.textContent=m; t.style.display="block";
@@ -518,7 +519,7 @@ function enterSeg(seg, silentCountdown){
   run.className="on phase-"+(seg.type==="exercise"?"exercise":seg.type==="break"?"break":seg.type==="countin"?"countin":seg.type==="done"?"done":"rest");
   if(seg.type==="done"){ finishWorkout(); return; }
   // audio announce
-  if(seg.type==="exercise"){ beep(990,0.16,0.33); say("Go! " + seg.name); }
+  if(seg.type==="exercise"){ beep(990,0.16,0.33); say("Begin"); }
   else if(seg.type==="rest"){ const n=nextExName(); say("Rest." + (n?" Next up, "+n:"")); }
   else if(seg.type==="break"){ const n=nextExName(); beep(440,0.2,0.25); say("Workout " + ((seg.g||0)+1) + " complete. Take a breather." + (n?" Next up, "+n:"")); }
   else if(seg.type==="countin"){ const n=nextExName(); say("Get ready." + (n?" First up, "+n:"")); }
@@ -864,7 +865,7 @@ function renderSettings(){
   const test=el("div","set");
   test.innerHTML=`<div class="lab"><b>Test audio</b><span>Tap to hear the current voice + a beep</span></div>`;
   const tb=el("button","btn ghost","Test"); tb.style.flex="0 0 auto"; tb.style.padding="11px 18px";
-  tb.onclick=()=>{ ensureAudio(); primeSpeech(); pickVoice(); beep(880,0.15,0.3); setTimeout(()=>say("Three, two, one. Go! Let's work, crew."),140); };
+  tb.onclick=()=>{ ensureAudio(); primeSpeech(); pickVoice(); beep(880,0.15,0.3); setTimeout(()=>say("Squats. Three, two, one, begin."),140); };
   test.appendChild(tb); c3.appendChild(test);
   const tip=el("div","pad muted"); tip.style.fontSize="12.5px"; tip.style.lineHeight="1.5"; tip.style.borderTop="1px solid var(--edge)";
   tip.innerHTML=`<b style="color:var(--cream);font-weight:700">Want a more human voice?</b> The built-in phone voices are limited. On iPhone, download a better one free: <b>Settings → Accessibility → Spoken Content → Voices → English</b>, pick a voice marked “Enhanced” or “Premium” (e.g. Samantha, Ava, Zoe). Come back here and choose it in the Voice menu above — it’ll sound far more natural.`;
@@ -940,7 +941,7 @@ function render(){
 }
 document.querySelectorAll("nav button").forEach(b=> b.onclick=()=>{ TAB=b.dataset.tab; window.scrollTo(0,0); render(); });
 
-const VERSION = "1.4";
+const VERSION = "1.5";
 const BUILD = "Dec 23, 2026";
 try{ document.getElementById("ver").textContent = "v"+VERSION; }catch(e){}
 restore(); render();
