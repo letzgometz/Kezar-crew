@@ -333,7 +333,7 @@ const DIFF = {easy:"Easy",med:"Medium",hard:"Hard"};
 const DIFFDOT = {easy:"#8FBF6A",med:"#F2A63C",hard:"#FF5A3C"};
 
 /* ===================== STATE ===================== */
-const DEFAULTS = { exLen:45, rest:45, groupBreak:30, countIn:10, rounds:3, perGroup:4, groups:3,
+const DEFAULTS = { exLen:45, rest:15, groupBreak:45, countIn:10, rounds:3, perGroup:4, groups:3,
   balanced:true, includeEquip:true, loc:"track", voice:true, sound:true, voiceName:"" };
 let S = Object.assign({}, DEFAULTS);
 let LIB = DEFAULT_EX.map(([name,cat,loc,equip,diff])=>({name,cat,loc,equip,diff,on:true}));
@@ -363,7 +363,7 @@ function restore(){
     const w=localStorage.getItem("kezar:workout"); if(w) workout=JSON.parse(w);
     // v1.4 library migration: new attributes -> regenerate; default to all-equipment + Kezar Track
     if(S._lib!==4){ workout=null; S.loc=S.loc||"track"; S.includeEquip=true; S._lib=4; }
-    if(!S._rest45){ S.rest=45; S._rest45=true; workout=null; }  // bump rest-between-moves default to 45s; regen for renamed moves
+    if(!S._rest2){ S.rest=15; S.groupBreak=45; S._rest2=true; workout=null; }  // 15s between moves, 45s between blocks
   }catch(e){}
 }
 function toast(m){ const t=document.getElementById("toast"); t.textContent=m; t.style.display="block";
@@ -941,7 +941,7 @@ function render(){
 }
 document.querySelectorAll("nav button").forEach(b=> b.onclick=()=>{ TAB=b.dataset.tab; window.scrollTo(0,0); render(); });
 
-const VERSION = "1.5";
+const VERSION = "1.6";
 const BUILD = "Dec 23, 2026";
 try{ document.getElementById("ver").textContent = "v"+VERSION; }catch(e){}
 restore(); render();
