@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0A0E0C" />
+<title>Kezar Crew · Voice Recorder</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+  :root{--ink:#0A0E0C;--surface:#121815;--surface2:#19211C;--edge:#26302A;--lime:#BEE82A;--coral:#FF5A3C;
+    --cream:#F2F1E7;--mute:#879084;--ok:#8FBF6A;--f:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--ink);color:var(--cream);font-family:var(--f);font-size:15px;line-height:1.45;padding-bottom:40px}
+  .wrap{max-width:560px;margin:0 auto;padding:0 16px}
+  header{padding:18px 0 8px}
+  h1{font-size:20px;font-weight:900;letter-spacing:-.01em;margin:0;text-transform:uppercase}
+  .sub{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:700;margin-top:2px}
+  .bar{height:6px;background:#2a332c;border-radius:3px;overflow:hidden;margin:12px 0 4px}
+  .bar i{display:block;height:100%;background:var(--lime);width:0;transition:width .2s}
+  .prog{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+  .card{background:var(--surface);border:1px solid var(--edge);border-radius:16px;padding:20px 18px;margin:14px 0}
+  .eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);font-weight:700}
+  .say{font-size:30px;font-weight:900;line-height:1.05;margin:10px 0 4px}
+  .idtag{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+  .btn{border:1px solid var(--edge);background:var(--surface2);color:var(--cream);border-radius:12px;padding:14px;
+    font-weight:800;font-size:15px;letter-spacing:.04em;cursor:pointer;font-family:var(--f)}
+  .btn:active{transform:scale(.98)}
+  .btn[disabled]{opacity:.4}
+  .rec{width:100%;margin-top:16px;font-size:18px;text-transform:uppercase;letter-spacing:.08em}
+  .rec.idle{background:var(--lime);border-color:var(--lime);color:var(--ink)}
+  .rec.on{background:var(--coral);border-color:var(--coral);color:#fff;animation:pulse 1s infinite}
+  @keyframes pulse{50%{opacity:.7}}
+  .rowbtns{display:flex;gap:8px;margin-top:10px}
+  .rowbtns .btn{flex:1}
+  .status{margin-top:12px;font-size:13px;font-weight:700}
+  .status.done{color:var(--ok)}.status.pending{color:var(--mute)}
+  .nav{display:flex;gap:8px;margin:4px 0 2px}
+  .nav .btn{flex:1}
+  .timer{font-variant-numeric:tabular-nums;color:var(--coral);font-weight:800;margin-left:8px}
+  details{background:var(--surface);border:1px solid var(--edge);border-radius:12px;padding:12px 14px;margin:10px 0}
+  summary{cursor:pointer;font-weight:700;font-size:14px}
+  details p{color:var(--mute);font-size:13px;margin:8px 0 0}
+  .seclbl{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);font-weight:800;margin:16px 4px 6px}
+  .grid{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font-size:12px;border:1px solid var(--edge);background:var(--surface2);border-radius:8px;padding:6px 9px;cursor:pointer;color:var(--cream);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chip.done{border-color:var(--ok);color:var(--ok)}
+  .chip.cur{outline:2px solid var(--lime)}
+  .exp{position:sticky;bottom:0;background:linear-gradient(180deg,transparent,var(--ink) 30%);padding:14px 0 6px;margin-top:10px}
+  .exp .btn{width:100%;background:var(--lime);border-color:var(--lime);color:var(--ink);font-size:16px}
+  .muted{color:var(--mute)}
+  .danger{color:var(--coral);background:none;border:0;font-size:13px;cursor:pointer;font-family:var(--f);text-decoration:underline;margin-top:8px}
+  .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--surface2);border:1px solid var(--edge);
+    padding:10px 16px;border-radius:10px;font-size:13px;display:none;z-index:50;max-width:90vw;text-align:center}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Voice Recorder</h1>
+    <div class="sub">Kezar Crew · record the coaching voice</div>
+    <div class="bar"><i id="pbar"></i></div>
+    <div class="prog" id="prog">0 / 0 recorded</div>
+  </header>
+
+  <details>
+    <summary>How to record (read first)</summary>
+    <p>Find a quiet room. Hold the phone a consistent distance each time. Tap <b>Record</b>, wait a half-second, say the phrase with energy, then tap <b>Stop</b>. Use <b>Play</b> to check it; <b>Re-record</b> if needed. Say exercise names exactly as shown. Your progress is saved on this device, so you can stop and come back. When you're done, tap <b>Download all</b> at the bottom and send me the file.</p>
+    <p id="fmt" class="muted"></p>
+  </details>
+
+  <div class="card">
+    <div class="eyebrow" id="secnow">—</div>
+    <div class="say" id="say">—</div>
+    <div class="idtag"><span id="counter"></span> · file: <span id="fid"></span></div>
+    <button class="rec idle btn" id="recbtn">● Record</button>
+    <div class="rowbtns">
+      <button class="btn" id="playbtn" disabled>▶ Play</button>
+      <button class="btn" id="rerecbtn" disabled>↻ Re-record</button>
+    </div>
+    <div class="status pending" id="status">Not recorded yet</div>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;color:var(--mute)">
+      <input type="checkbox" id="auto" checked> Auto-advance to next after I stop
+    </label>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="prev">← Prev</button>
+    <button class="btn" id="nextun">Next unrecorded</button>
+    <button class="btn" id="next">Next →</button>
+  </div>
+
+  <div id="index"></div>
+
+  <div class="exp">
+    <button class="btn" id="dl">⬇ Download all (0)</button>
+    <div style="text-align:center"><button class="danger" id="clear">Erase all recordings</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const PHRASES = [{"id": "n1", "say": "One", "sec": "Cues & numbers"}, {"id": "n2", "say": "Two", "sec": "Cues & numbers"}, {"id": "n3", "say": "Three", "sec": "Cues & numbers"}, {"id": "n4", "say": "Four", "sec": "Cues & numbers"}, {"id": "n5", "say": "Five", "sec": "Cues & numbers"}, {"id": "begin", "say": "Begin", "sec": "Cues & numbers"}, {"id": "halfway", "say": "Halfway there", "sec": "Cues & numbers"}, {"id": "rest", "say": "Rest", "sec": "Cues & numbers"}, {"id": "nextup", "say": "Next up", "sec": "Cues & numbers"}, {"id": "getready", "say": "Get ready", "sec": "Cues & numbers"}, {"id": "breather", "say": "Take a breather", "sec": "Cues & numbers"}, {"id": "w1done", "say": "Workout one complete", "sec": "Cues & numbers"}, {"id": "w2done", "say": "Workout two complete", "sec": "Cues & numbers"}, {"id": "w3done", "say": "Workout three complete", "sec": "Cues & numbers"}, {"id": "w4done", "say": "Workout four complete", "sec": "Cues & numbers"}, {"id": "w5done", "say": "Workout five complete", "sec": "Cues & numbers"}, {"id": "w6done", "say": "Workout six complete", "sec": "Cues & numbers"}, {"id": "complete", "say": "Workout complete", "sec": "Cues & numbers"}, {"id": "forthewin", "say": "For the win", "sec": "Cues & numbers"}, {"id": "ex-calf-raises", "say": "Calf raises", "sec": "Exercises"}, {"id": "ex-donkey-kicks", "say": "Donkey kicks", "sec": "Exercises"}, {"id": "ex-front-kicks", "say": "Front kicks", "sec": "Exercises"}, {"id": "ex-side-kicks", "say": "Side kicks", "sec": "Exercises"}, {"id": "ex-fire-hydrants", "say": "Fire hydrants", "sec": "Exercises"}, {"id": "ex-bridges", "say": "Bridges", "sec": "Exercises"}, {"id": "ex-good-mornings", "say": "Good mornings", "sec": "Exercises"}, {"id": "ex-jumping-lunges", "say": "Jumping lunges", "sec": "Exercises"}, {"id": "ex-jumping-squats", "say": "Jumping squats", "sec": "Exercises"}, {"id": "ex-lateral-lunges", "say": "Lateral lunges", "sec": "Exercises"}, {"id": "ex-lunges", "say": "Lunges", "sec": "Exercises"}, {"id": "ex-reverse-lunges", "say": "Reverse lunges", "sec": "Exercises"}, {"id": "ex-side-lunges", "say": "Side lunges", "sec": "Exercises"}, {"id": "ex-single-leg-bridges", "say": "Single-leg bridges", "sec": "Exercises"}, {"id": "ex-squat-pulses", "say": "Squat pulses", "sec": "Exercises"}, {"id": "ex-squat-with-kick", "say": "Squat with kick", "sec": "Exercises"}, {"id": "ex-squat-jacks", "say": "Squat jacks", "sec": "Exercises"}, {"id": "ex-squats", "say": "Squats", "sec": "Exercises"}, {"id": "ex-step-ups", "say": "Step-ups", "sec": "Exercises"}, {"id": "ex-sumo-squats", "say": "Sumo squats", "sec": "Exercises"}, {"id": "ex-toe-touches", "say": "Toe touches", "sec": "Exercises"}, {"id": "ex-wall-sit", "say": "Wall sit", "sec": "Exercises"}, {"id": "ex-band-squat-lateral-side-steps-band-at-thigh", "say": "Band: Squat lateral side steps (band at thigh)", "sec": "Exercises"}, {"id": "ex-band-lateral-side-steps-band-at-calves", "say": "Band: Lateral side steps (band at calves)", "sec": "Exercises"}, {"id": "ex-band-clamshells-band-at-thigh", "say": "Band: Clamshells (band at thigh)", "sec": "Exercises"}, {"id": "ex-band-hip-flexor-raise", "say": "Band: Hip flexor raise", "sec": "Exercises"}, {"id": "ex-beast-hold", "say": "Beast hold", "sec": "Exercises"}, {"id": "ex-bicycle-crunches", "say": "Bicycle crunches", "sec": "Exercises"}, {"id": "ex-bird-dog", "say": "Bird dog", "sec": "Exercises"}, {"id": "ex-boat-hold", "say": "Boat hold", "sec": "Exercises"}, {"id": "ex-crunches", "say": "Crunches", "sec": "Exercises"}, {"id": "ex-dead-bug", "say": "Dead bug", "sec": "Exercises"}, {"id": "ex-scissor-swim", "say": "Scissor / Swim", "sec": "Exercises"}, {"id": "ex-heel-touches", "say": "Heel touches", "sec": "Exercises"}, {"id": "ex-hip-rainbows", "say": "Hip rainbows", "sec": "Exercises"}, {"id": "ex-hollow-hold", "say": "Hollow hold", "sec": "Exercises"}, {"id": "ex-leg-lifts", "say": "Leg lifts", "sec": "Exercises"}, {"id": "ex-mountain-climber-twists", "say": "Mountain climber twists", "sec": "Exercises"}, {"id": "ex-plank", "say": "Plank", "sec": "Exercises"}, {"id": "ex-plank-jacks", "say": "Plank jacks", "sec": "Exercises"}, {"id": "ex-plank-shoulder-taps", "say": "Plank shoulder taps", "sec": "Exercises"}, {"id": "ex-plank-walk-out", "say": "Plank walk-out", "sec": "Exercises"}, {"id": "ex-reverse-crunches", "say": "Reverse crunches", "sec": "Exercises"}, {"id": "ex-russian-twists", "say": "Russian twists", "sec": "Exercises"}, {"id": "ex-side-plank", "say": "Side plank", "sec": "Exercises"}, {"id": "ex-side-plank-hip-dips", "say": "Side plank hip dips", "sec": "Exercises"}, {"id": "ex-side-plank-leg-lift", "say": "Side plank leg lift", "sec": "Exercises"}, {"id": "ex-side-plank-reach-through", "say": "Side plank reach-through", "sec": "Exercises"}, {"id": "ex-sit-ups", "say": "Sit-ups", "sec": "Exercises"}, {"id": "ex-suitcase-march", "say": "Suitcase march", "sec": "Exercises"}, {"id": "ex-superman", "say": "Superman", "sec": "Exercises"}, {"id": "ex-toe-tap-crunches", "say": "Toe tap crunches", "sec": "Exercises"}, {"id": "ex-v-ups", "say": "V-ups", "sec": "Exercises"}, {"id": "ex-walking-plank", "say": "Walking plank", "sec": "Exercises"}, {"id": "ex-windshield-wipers", "say": "Windshield wipers", "sec": "Exercises"}, {"id": "ex-crab-toe-touches", "say": "Crab toe touches", "sec": "Exercises"}, {"id": "ex-pilates-100", "say": "Pilates 100", "sec": "Exercises"}, {"id": "ex-wood-chops", "say": "Wood chops", "sec": "Exercises"}, {"id": "ex-band-lat-pulls", "say": "Band lat pulls", "sec": "Exercises"}, {"id": "ex-bicep-curls", "say": "Bicep curls", "sec": "Exercises"}, {"id": "ex-diamond-push-ups", "say": "Diamond push-ups", "sec": "Exercises"}, {"id": "ex-dips", "say": "Dips", "sec": "Exercises"}, {"id": "ex-knee-to-elbow-push-ups", "say": "Knee-to-elbow push-ups", "sec": "Exercises"}, {"id": "ex-medicine-ball-push", "say": "Medicine-ball push", "sec": "Exercises"}, {"id": "ex-pike-push-ups", "say": "Pike push-ups", "sec": "Exercises"}, {"id": "ex-plank-press-ups", "say": "Plank press-ups", "sec": "Exercises"}, {"id": "ex-aussie-pull-ups", "say": "Aussie pull-ups", "sec": "Exercises"}, {"id": "ex-pull-ups", "say": "Pull-ups", "sec": "Exercises"}, {"id": "ex-push-ups", "say": "Push-ups", "sec": "Exercises"}, {"id": "ex-shoulder-press", "say": "Shoulder press", "sec": "Exercises"}, {"id": "ex-shoulder-touch-push-ups", "say": "Shoulder-touch push-ups", "sec": "Exercises"}, {"id": "ex-tricep-lifts", "say": "Tricep lifts", "sec": "Exercises"}, {"id": "ex-bear-crawl", "say": "Bear crawl", "sec": "Exercises"}, {"id": "ex-military-push-ups", "say": "Military push-ups", "sec": "Exercises"}, {"id": "ex-basketball-shot", "say": "Basketball shot", "sec": "Exercises"}, {"id": "ex-two-laps-of-track", "say": "Two laps of track", "sec": "Exercises"}, {"id": "ex-broad-jumps", "say": "Broad jumps", "sec": "Exercises"}, {"id": "ex-burpees", "say": "Burpees", "sec": "Exercises"}, {"id": "ex-level-1-drills", "say": "Level 1 drills", "sec": "Exercises"}, {"id": "ex-butt-kicks", "say": "Butt kicks", "sec": "Exercises"}, {"id": "ex-cone-sprints", "say": "Cone sprints", "sec": "Exercises"}, {"id": "ex-cone-figure-eights", "say": "Cone figure eights", "sec": "Exercises"}, {"id": "ex-cross-jacks", "say": "Cross jacks", "sec": "Exercises"}, {"id": "ex-football-feet", "say": "Football feet", "sec": "Exercises"}, {"id": "ex-skip-with-high-knee", "say": "Skip with high knee", "sec": "Exercises"}, {"id": "ex-grapevine", "say": "Grapevine", "sec": "Exercises"}, {"id": "ex-heisman", "say": "Heisman", "sec": "Exercises"}, {"id": "ex-high-knees", "say": "High knees", "sec": "Exercises"}, {"id": "ex-band-hill-sleigh-ride", "say": "Band: Hill sleigh ride", "sec": "Exercises"}, {"id": "ex-hill-sprints", "say": "Hill sprints", "sec": "Exercises"}, {"id": "ex-jumping-jacks", "say": "Jumping jacks", "sec": "Exercises"}, {"id": "ex-lateral-bounds", "say": "Lateral bounds", "sec": "Exercises"}, {"id": "ex-mountain-climbers", "say": "Mountain climbers", "sec": "Exercises"}, {"id": "ex-plank-jack-to-squat", "say": "Plank jack to squat", "sec": "Exercises"}, {"id": "ex-shuffle", "say": "Shuffle", "sec": "Exercises"}, {"id": "ex-ski-jumps", "say": "Ski jumps", "sec": "Exercises"}, {"id": "ex-speed-skaters", "say": "Speed skaters", "sec": "Exercises"}, {"id": "ex-squat-thrusts", "say": "Squat thrusts", "sec": "Exercises"}, {"id": "ex-star-jumps", "say": "Star jumps", "sec": "Exercises"}, {"id": "ex-surf-pop-ups", "say": "Surf pop-ups", "sec": "Exercises"}, {"id": "ex-tuck-jumps", "say": "Tuck jumps", "sec": "Exercises"}];
+let idx=0, recorded=new Set(), curBlobURL=null;
+
+/* ---- IndexedDB ---- */
+const DBN='kezarvoice';
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open(DBN,1);r.onupgradeneeded=()=>r.result.createObjectStore('clips');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+async function idbPut(id,v){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction('clips','readwrite');t.objectStore('clips').put(v,id);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);});}
+async function idbGet(id){const db=await idb();return new Promise(res=>{const t=db.transaction('clips','readonly');const q=t.objectStore('clips').get(id);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null);});}
+async function idbKeys(){const db=await idb();return new Promise(res=>{const t=db.transaction('clips','readonly');const q=t.objectStore('clips').getAllKeys();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([]);});}
+async function idbDel(id){const db=await idb();return new Promise(res=>{const t=db.transaction('clips','readwrite');t.objectStore('clips').delete(id);t.oncomplete=()=>res();});}
+async function idbClear(){const db=await idb();return new Promise(res=>{const t=db.transaction('clips','readwrite');t.objectStore('clips').clear();t.oncomplete=()=>res();});}
+
+/* ---- recording ---- */
+let MIME=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+let stream=null, rec=null, chunks=[], recording=false, tmr=null, t0=0;
+function extFor(type){return (type||'').includes('mp4')||(type||'').includes('mpeg')?'m4a':(type||'').includes('webm')?'webm':'dat';}
+document.getElementById('fmt').textContent='Recording format on this device: '+(MIME||'browser default')+'.';
+async function ensureMic(){ if(stream) return; stream=await navigator.mediaDevices.getUserMedia({audio:true}); }
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',2200);}
+
+async function toggleRec(){
+  const btn=document.getElementById('recbtn');
+  if(!recording){
+    try{ await ensureMic(); }catch(e){ toast('Microphone permission needed.'); return; }
+    chunks=[]; try{ rec=new MediaRecorder(stream, MIME?{mimeType:MIME}:undefined); }catch(e){ rec=new MediaRecorder(stream); }
+    rec.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
+    rec.onstop=onStop; rec.start(); recording=true;
+    btn.className='rec on btn'; btn.innerHTML='■ Stop <span class="timer" id="t">0.0s</span>';
+    t0=Date.now(); tmr=setInterval(()=>{const el=document.getElementById('t'); if(el) el.textContent=((Date.now()-t0)/1000).toFixed(1)+'s';},100);
+  } else {
+    recording=false; clearInterval(tmr); rec.stop();
+    btn.className='rec idle btn'; btn.innerHTML='● Record';
+  }
+}
+async function onStop(){
+  const blob=new Blob(chunks,{type:(rec&&rec.mimeType)||MIME||'audio/mp4'});
+  const ph=PHRASES[idx]; const ext=extFor(blob.type);
+  await idbPut(ph.id,{blob,ext}); recorded.add(ph.id);
+  paintStatus(); paintIndex(); paintProgress();
+  if(document.getElementById('auto').checked){ setTimeout(()=>go(idx+1),250); }
+}
+
+async function play(){
+  const ph=PHRASES[idx]; const v=await idbGet(ph.id); if(!v) return;
+  if(curBlobURL) URL.revokeObjectURL(curBlobURL);
+  curBlobURL=URL.createObjectURL(v.blob); const a=new Audio(curBlobURL); a.play();
+}
+
+/* ---- navigation / paint ---- */
+function go(i){ idx=Math.max(0,Math.min(PHRASES.length-1,i)); paintCard(); paintIndex(); }
+function nextUnrecorded(){ for(let k=0;k<PHRASES.length;k++){ const j=(idx+1+k)%PHRASES.length; if(!recorded.has(PHRASES[j].id)){ go(j); return; } } toast('All recorded! 🎉'); }
+function paintCard(){
+  const ph=PHRASES[idx];
+  document.getElementById('secnow').textContent=ph.sec;
+  document.getElementById('say').textContent=ph.say;
+  document.getElementById('fid').textContent=ph.id;
+  document.getElementById('counter').textContent=(idx+1)+' of '+PHRASES.length;
+  paintStatus();
+}
+function paintStatus(){
+  const ph=PHRASES[idx]; const done=recorded.has(ph.id);
+  const s=document.getElementById('status'); s.textContent=done?'✓ Recorded — Play to review, or Re-record':'Not recorded yet';
+  s.className='status '+(done?'done':'pending');
+  document.getElementById('playbtn').disabled=!done;
+  document.getElementById('rerecbtn').disabled=!done;
+}
+function paintProgress(){
+  const n=recorded.size, tot=PHRASES.length;
+  document.getElementById('prog').textContent=n+' / '+tot+' recorded';
+  document.getElementById('pbar').style.width=(tot?Math.round(n/tot*100):0)+'%';
+  document.getElementById('dl').textContent='⬇ Download all ('+n+')';
+  document.getElementById('dl').disabled=n===0;
+}
+function paintIndex(){
+  const host=document.getElementById('index'); host.innerHTML='';
+  let lastSec=null, grid=null;
+  PHRASES.forEach((ph,i)=>{
+    if(ph.sec!==lastSec){ lastSec=ph.sec; const l=document.createElement('div'); l.className='seclbl'; l.textContent=ph.sec; host.appendChild(l); grid=document.createElement('div'); grid.className='grid'; host.appendChild(grid); }
+    const c=document.createElement('button'); c.className='chip'+(recorded.has(ph.id)?' done':'')+(i===idx?' cur':''); c.textContent=(recorded.has(ph.id)?'✓ ':'')+ph.say;
+    c.onclick=()=>go(i); grid.appendChild(c);
+  });
+}
+
+async function exportZip(){
+  if(typeof JSZip==='undefined'){ toast('Zip library still loading — try again in a second.'); return; }
+  toast('Building zip…');
+  const zip=new JSZip(); const keys=await idbKeys(); const manifest={mime:MIME,phrases:{}};
+  for(const ph of PHRASES){ if(keys.includes(ph.id)){ const v=await idbGet(ph.id); zip.file(ph.id+'.'+(v.ext||'m4a'), v.blob); manifest.phrases[ph.id]={say:ph.say,ext:v.ext||'m4a'}; } }
+  zip.file('manifest.json', JSON.stringify(manifest,null,2));
+  const out=await zip.generateAsync({type:'blob'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(out); a.download='kezar-voice-clips.zip';
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('Downloaded — send me kezar-voice-clips.zip');
+}
+
+/* ---- wire ---- */
+document.getElementById('recbtn').onclick=toggleRec;
+document.getElementById('playbtn').onclick=play;
+document.getElementById('rerecbtn').onclick=()=>{ document.getElementById('auto').checked=false; toggleRec(); };
+document.getElementById('prev').onclick=()=>go(idx-1);
+document.getElementById('next').onclick=()=>go(idx+1);
+document.getElementById('nextun').onclick=nextUnrecorded;
+document.getElementById('dl').onclick=exportZip;
+document.getElementById('clear').onclick=async()=>{ if(confirm('Erase ALL recordings on this device? This cannot be undone.')){ await idbClear(); recorded=new Set(); paintCard(); paintIndex(); paintProgress(); toast('Cleared.'); } };
+
+(async()=>{ const keys=await idbKeys(); recorded=new Set(keys); paintCard(); paintIndex(); paintProgress(); })();
+</script>
