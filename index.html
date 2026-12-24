@@ -371,8 +371,9 @@ function toast(m){ const t=document.getElementById("toast"); t.textContent=m; t.
 
 /* ===================== GENERATION ===================== */
 function pool(){
+  // a mat is always on hand, so 'mat' moves are never gated by the equipment toggle; bands/weights/gym are
   return LIB.filter(e=> e.on
-    && (S.includeEquip || e.equip==='none')
+    && (S.includeEquip || e.equip==='none' || e.equip==='mat')
     && (S.loc==='any' || e.loc===S.loc));
 }
 function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
@@ -393,9 +394,14 @@ function generate(){
       if(!cands.length) cands = p.filter(e=> (!cat || e.cat===cat));       // allow repeat of a cat move
       if(!cands.length) cands = p.filter(e=> !localUsed.has(e.name));      // any category, fresh
       if(!cands.length) cands = p;                                          // anything
-      // difficulty mix: prefer a difficulty not already filling this block (cap 2 of a kind in 4)
-      const cap = Math.max(2, Math.ceil(S.perGroup/2));
-      const balanced = cands.filter(e=> (diffCount[e.diff]||0) < cap);
+      // HARD CAP: at most one hard move per block — break category before adding a 2nd hard
+      if((diffCount.hard||0) >= 1){
+        let nh = cands.filter(e=> e.diff!=='hard');
+        if(!nh.length) nh = p.filter(e=> e.diff!=='hard' && !localUsed.has(e.name));
+        if(nh.length) cands = nh;
+      }
+      // soft mix: keep easy/medium from stacking up too (cap 2 of a kind)
+      const balanced = cands.filter(e=> (diffCount[e.diff]||0) < 2);
       if(balanced.length) cands = balanced;
       // prefer moves not yet used anywhere in the workout, for variety
       const fresh = cands.filter(e=> !usedGlobal.has(e.name));
@@ -826,7 +832,7 @@ function renderSettings(){
   c0.appendChild(el("div","pad eyebrow","Today's session"));
   c0.appendChild(el("hr","hr"));
   c0.appendChild(locRow());
-  c0.appendChild(toggleRow("Include equipment moves","Mat, bands, weights — off = bodyweight only","includeEquip", ()=>{ generate(); render(); }));
+  c0.appendChild(toggleRow("Include band & weight moves","Off = bodyweight + mat only (mat's always included)","includeEquip", ()=>{ generate(); render(); }));
   const c0hint=el("div","pad muted"); c0hint.style.fontSize="12px"; c0hint.style.borderTop="1px solid var(--edge)";
   c0hint.textContent="New circuits only use moves you can do at today's spot, and difficulty is mixed within each block.";
   c0.appendChild(c0hint);
@@ -941,7 +947,7 @@ function render(){
 }
 document.querySelectorAll("nav button").forEach(b=> b.onclick=()=>{ TAB=b.dataset.tab; window.scrollTo(0,0); render(); });
 
-const VERSION = "1.6";
+const VERSION = "1.7";
 const BUILD = "Dec 23, 2026";
 try{ document.getElementById("ver").textContent = "v"+VERSION; }catch(e){}
 restore(); render();
