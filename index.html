@@ -88,6 +88,8 @@
     font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
   .exname{font-weight:600;font-size:16px}
   .excat{margin-left:auto;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:700}
+  .exdiff{margin-left:auto;font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:800}
+  .exdiff + .excat{margin-left:12px}
   .cat-lower{color:#CFE06B}.cat-core{color:var(--teal-br)}.cat-upper{color:var(--amber)}.cat-cardio{color:var(--coral)}
 
   /* buttons */
@@ -219,49 +221,122 @@
 /* categories: lower / core / upper / cardio ; equip:true = needs gear, off by default */
 const DEFAULT_EX = [
   // lower
-  ["Squats","lower"],["Jumping squats","lower"],["Squat with kick","lower"],["Lunges","lower"],
-  ["Side lunges","lower"],["Step-ups","lower"],["Calf raises","lower"],["Glute bridges","lower"],
-  ["Fire hydrants","lower"],["Toe touches (toe reach)","lower"],
-  ["Reverse lunges","lower"],["Curtsy lunges","lower"],["Jumping lunges","lower"],["Wall sit","lower"],
-  ["Sumo squats","lower"],["Squat pulses","lower"],["Single-leg glute bridge","lower"],["Donkey kicks","lower"],
-  ["Lateral lunges","lower"],["Good mornings","lower"],
+  ["Calf raises","lower","track","none","easy"],
+  ["Donkey kicks","lower","track","none","easy"],
+  ["Front kicks","lower","track","none","easy"],
+  ["Side Kicks","lower","track","none","easy"],
+  ["Fire hydrants","lower","track","mat","easy"],
+  ["Bridges","lower","track","mat","med"],
+  ["Good mornings","lower","track","weights","easy"],
+  ["Jumping lunges","lower","track","none","hard"],
+  ["Jumping squats","lower","track","none","hard"],
+  ["Lateral lunges","lower","track","none","easy"],
+  ["Lunges","lower","track","none","med"],
+  ["Reverse lunges","lower","track","none","med"],
+  ["Side lunges","lower","track","none","easy"],
+  ["Single-leg bridges","lower","track","mat","hard"],
+  ["Squat pulses","lower","track","none","hard"],
+  ["Squat with kick","lower","track","none","med"],
+  ["Squat jacks","lower","track","none","med"],
+  ["Squats","lower","track","none","med"],
+  ["Step-ups","lower","kupper","none","med"],
+  ["Sumo squats","lower","track","none","med"],
+  ["Toe touches","lower","track","none","easy"],
+  ["Wall sit","lower","kupper","none","med"],
+  ["Band: Squat lateral side steps (band at thigh)","lower","track","band","med"],
+  ["Band: lateral side steps (Band at calves)","lower","track","band","med"],
+  ["Band: Clamshells (Band at thigh)","lower","track","bandmat","med"],
+  ["Band: Hip felxor raise","lower","track","band","med"],
   // core
-  ["Plank","core"],["Side plank","core"],["Side plank reach-through","core"],["Side plank leg lift","core"],
-  ["Leg lifts","core"],["Sit-ups","core"],["Heel touches","core"],["Crunches","core"],["Dead bug","core"],
-  ["Bicycle crunches","core"],["Bird dog","core"],["Superman","core"],["Scissor kicks","core"],
-  ["Flutter kicks","core"],["Plank walk-out","core"],["Walking plank","core"],["Plank jacks","core"],
-  ["Hip rainbows","core"],["Beast hold","core"],["Suitcase march","core"],
-  ["Russian twists","core"],["V-ups","core"],["Hollow hold","core"],["Reverse crunches","core"],
-  ["Plank shoulder taps","core"],["Toe taps","core"],["Boat hold","core"],["Windshield wipers","core"],
-  ["Mountain climber twists","core"],["Side plank dips","core"],
+  ["Beast hold","core","track","mat","hard"],
+  ["Bicycle crunches","core","track","mat","hard"],
+  ["Bird dog","core","track","mat","easy"],
+  ["Boat hold","core","track","mat","hard"],
+  ["Crunches","core","track","mat","med"],
+  ["Dead bug","core","track","mat","med"],
+  ["Scissor / Swim","core","track","mat","hard"],
+  ["Heel touches","core","track","mat","easy"],
+  ["Hip rainbows","core","kupper","none","easy"],
+  ["Hollow hold","core","track","mat","hard"],
+  ["Leg lifts","core","track","mat","med"],
+  ["Mountain climber twists","core","track","mat","hard"],
+  ["Plank","core","track","mat","med"],
+  ["Plank jacks","core","track","mat","hard"],
+  ["Plank shoulder taps","core","track","mat","med"],
+  ["Plank walk-out","core","track","mat","med"],
+  ["Reverse crunches","core","track","mat","easy"],
+  ["Russian twists","core","track","mat","hard"],
+  ["Side plank","core","track","mat","med"],
+  ["Side plank hip dips","core","track","mat","med"],
+  ["Side plank leg lift","core","track","mat","hard"],
+  ["Side plank reach-through","core","track","mat","med"],
+  ["Sit-ups","core","track","mat","med"],
+  ["Suitcase march","core","track","weights","easy"],
+  ["Superman","core","track","mat","med"],
+  ["Toe tap crunches","core","track","mat","med"],
+  ["V-ups","core","track","mat","hard"],
+  ["Walking plank","core","track","none","hard"],
+  ["Windshield wipers","core","track","mat","easy"],
+  ["Crab toe touches","core","track","mat","hard"],
+  ["Pilates 100","core","track","mat","med"],
+  ["Wood chops","core","track","weights","med"],
   // upper
-  ["Push-ups","upper"],["Shoulder-touch push-ups","upper"],["Knee-to-elbow push-ups","upper"],
-  ["Dips","upper"],["Plank press-ups","upper"],
-  ["Pike push-ups","upper"],["Diamond push-ups","upper"],["Wide push-ups","upper"],
-  ["Inchworm","upper"],["Crab toe touches","upper"],["Up-down planks","upper"],
+  ["Band lat pulls","upper","track","band","med"],
+  ["Bicep curls","upper","track","weights","med"],
+  ["Diamond push-ups","upper","track","mat","hard"],
+  ["Dips","upper","kupper","none","med"],
+  ["Knee-to-elbow push-ups","upper","track","mat","hard"],
+  ["Medicine-ball push","upper","gym","gym","easy"],
+  ["Pike push-ups","upper","track","mat","hard"],
+  ["Plank press-ups","upper","track","mat","med"],
+  ["Aussie Pull-ups","upper","museum","none","hard"],
+  ["Pull-ups","upper","gym","gym","hard"],
+  ["Push-ups","upper","track","mat","med"],
+  ["Shoulder press","upper","track","weights","med"],
+  ["Shoulder-touch push-ups","upper","track","mat","hard"],
+  ["Tricep lifts","upper","track","weights","med"],
+  ["Bear crawl","upper","track","none","med"],
+  ["Military push-ups","upper","track","mat","hard"],
   // cardio
-  ["Mountain climbers","cardio"],["Jumping jacks","cardio"],["High knees","cardio"],["Shuffle","cardio"],
-  ["Heisman","cardio"],["Grapevine","cardio"],["Basketball shuffle","cardio"],["Football feet","cardio"],
-  ["Line jumps","cardio"],["Burpees","cardio"],["Ski jumps","cardio"],["Cross jacks","cardio"],
-  ["Squat jacks","cardio"],["Front kicks","cardio"],["Side kicks","cardio"],["Surf pop-ups","cardio"],
-  ["Bear crawl","cardio"],
-  ["Speed skaters","cardio"],["Tuck jumps","cardio"],["Squat thrusts","cardio"],["Butt kicks","cardio"],
-  ["Star jumps","cardio"],["Broad jumps","cardio"],["Power lunges","cardio"],["Sprawls","cardio"],
-  ["Lateral bounds","cardio"],["Plank jack to squat","cardio"],
-  // equipment (off by default)
-  ["Pull-ups","upper",true],["Band lat pulls","upper",true],["Bicep curls","upper",true],
-  ["Shoulder press","upper",true],["Tricep lifts","upper",true],["Medicine-ball push","upper",true],
-  ["Wood chops","core",true],["Cone sprints","cardio",true],["Hill sprints","cardio",true],
-  ["Suicide sprints","cardio",true]
+  ["Basketball shot","cardio","track","none","med"],
+  ["Two laps of track","cardio","track","none","med"],
+  ["Broad jumps","cardio","track","none","med"],
+  ["Burpees","cardio","track","mat","hard"],
+  ["Level 1 drills","cardio","track","mat","hard"],
+  ["Butt kicks","cardio","track","none","easy"],
+  ["Cone sprints","cardio","track","none","hard"],
+  ["Cone Figure Eights","cardio","track","none","med"],
+  ["Cross jacks","cardio","track","none","med"],
+  ["Football feet","cardio","track","none","med"],
+  ["Skip with high knee","cardio","track","none","easy"],
+  ["Grapevine","cardio","track","none","med"],
+  ["Heisman","cardio","track","none","med"],
+  ["High knees","cardio","track","none","med"],
+  ["Band: Hill sleigh ride","cardio","track","band","hard"],
+  ["Hill sprints","cardio","track","none","hard"],
+  ["Jumping jacks","cardio","track","none","med"],
+  ["Lateral bounds","cardio","track","none","med"],
+  ["Mountain climbers","cardio","track","mat","hard"],
+  ["Plank jack to squat","cardio","track","mat","med"],
+  ["Shuffle","cardio","track","none","med"],
+  ["Ski jumps","cardio","track","none","med"],
+  ["Speed skaters","cardio","track","none","med"],
+  ["Squat thrusts","cardio","track","mat","med"],
+  ["Star jumps","cardio","track","none","hard"],
+  ["Surf pop-ups","cardio","track","mat","med"],
+  ["Tuck jumps","cardio","track","none","med"],
 ];
 const CAT = {lower:"Lower",core:"Core",upper:"Upper",cardio:"Cardio"};
 const CATDOT = {lower:"#CFE06B",core:"#2BB0C4",upper:"#F2A63C",cardio:"#FF5A3C"};
+const LOC = {track:"Kezar Track",kupper:"Kezar Upper",gym:"Gym",museum:"Science Museum",any:"Anywhere"};
+const DIFF = {easy:"Easy",med:"Medium",hard:"Hard"};
+const DIFFDOT = {easy:"#8FBF6A",med:"#F2A63C",hard:"#FF5A3C"};
 
 /* ===================== STATE ===================== */
 const DEFAULTS = { exLen:45, rest:15, groupBreak:30, countIn:10, rounds:3, perGroup:4, groups:3,
-  balanced:true, includeEquip:false, voice:true, sound:true, voiceName:"" };
+  balanced:true, includeEquip:true, loc:"track", voice:true, sound:true, voiceName:"" };
 let S = Object.assign({}, DEFAULTS);
-let LIB = DEFAULT_EX.map(([name,cat,equip])=>({name,cat,equip:!!equip,on:!equip}));
+let LIB = DEFAULT_EX.map(([name,cat,loc,equip,diff])=>({name,cat,loc,equip,diff,on:true}));
 let workout = null;         // array of groups -> array of {name,cat}
 let TAB = "workout";
 
@@ -269,7 +344,7 @@ let TAB = "workout";
 function store(){
   try{
     localStorage.setItem("kezar:settings", JSON.stringify(S));
-    localStorage.setItem("kezar:lib", JSON.stringify(LIB.map(e=>({name:e.name,cat:e.cat,equip:e.equip,on:e.on}))));
+    localStorage.setItem("kezar:lib", JSON.stringify(LIB.map(e=>({name:e.name,cat:e.cat,loc:e.loc,equip:e.equip,diff:e.diff,on:e.on}))));
     if(workout) localStorage.setItem("kezar:workout", JSON.stringify(workout));
   }catch(e){}
 }
@@ -280,55 +355,53 @@ function restore(){
     const l=localStorage.getItem("kezar:lib");
     if(l){
       const saved=JSON.parse(l), map={};
-      saved.forEach(e=>map[e.name]=e);
-      // merge: keep defaults, apply saved on/custom, add any custom-saved not in defaults
-      LIB = DEFAULT_EX.map(([name,cat,equip])=>({name,cat,equip:!!equip,on: map[name]?map[name].on:!equip}));
-      saved.forEach(e=>{ if(!DEFAULT_EX.some(d=>d[0]===e.name)) LIB.push({name:e.name,cat:e.cat,equip:!!e.equip,on:e.on!==false,custom:true}); });
+      saved.forEach(e=>{ map[e.name]=e; });
+      // merge: new library + difficulty/location, keep saved on/off by name, keep custom adds
+      LIB = DEFAULT_EX.map(([name,cat,loc,equip,diff])=>({name,cat,loc,equip,diff,on: map[name]?map[name].on!==false:true}));
+      saved.forEach(e=>{ if(!DEFAULT_EX.some(d=>d[0]===e.name)) LIB.push({name:e.name,cat:e.cat,loc:e.loc||"track",equip:e.equip||"none",diff:e.diff||"med",on:e.on!==false,custom:true}); });
     }
     const w=localStorage.getItem("kezar:workout"); if(w) workout=JSON.parse(w);
+    // v1.4 library migration: new attributes -> regenerate; default to all-equipment + Kezar Track
+    if(S._lib!==4){ workout=null; S.loc=S.loc||"track"; S.includeEquip=true; S._lib=4; }
   }catch(e){}
 }
 function toast(m){ const t=document.getElementById("toast"); t.textContent=m; t.style.display="block";
   clearTimeout(t._t); t._t=setTimeout(()=>t.style.display="none",2200); }
 
 /* ===================== GENERATION ===================== */
-function pool(){ return LIB.filter(e=>e.on && (S.includeEquip || !e.equip)); }
-function byCat(p){ const o={lower:[],core:[],upper:[],cardio:[]}; p.forEach(e=>o[e.cat].push(e)); return o; }
+function pool(){
+  return LIB.filter(e=> e.on
+    && (S.includeEquip || e.equip==='none')
+    && (S.loc==='any' || e.loc===S.loc));
+}
 function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
 
 function generate(){
   const p = pool();
-  if(p.length < S.perGroup){ toast("Turn on more exercises in the Exercises tab."); return; }
-  const order = ["lower","cardio","upper","core"];  // rotation of load within a group
-  const used = new Set();
+  if(!p.length){ toast("No exercises match today's location & gear — check Settings or the Exercises tab."); return; }
+  const order = ["lower","cardio","upper","core"];  // load rotation within a group
+  const usedGlobal = new Set();
   const groups = [];
-  const buckets = byCat(p);
-  const avail = {lower:shuffle(buckets.lower),core:shuffle(buckets.core),upper:shuffle(buckets.upper),cardio:shuffle(buckets.cardio)};
-
-  function take(cat){
-    let list = avail[cat].filter(e=>!used.has(e.name));
-    if(!list.length){ // bucket exhausted across workout -> allow reuse but not within same group handled by caller
-      list = shuffle(buckets[cat]);
-    }
-    return list;
-  }
 
   for(let g=0; g<S.groups; g++){
-    const group=[]; const localUsed=new Set();
+    const group=[]; const localUsed=new Set(); const diffCount={easy:0,med:0,hard:0};
     for(let i=0;i<S.perGroup;i++){
-      let e=null;
-      if(S.balanced){
-        const cat = order[i % order.length];
-        const list = take(cat).filter(x=>!localUsed.has(x.name));
-        if(list.length) e=list[0];
-      }
-      if(!e){ // random fallback (unbalanced, or balanced bucket empty)
-        const list = shuffle(p).filter(x=>!localUsed.has(x.name) && (!S.balanced || true));
-        e = list.find(x=>!used.has(x.name)) || list[0];
-      }
-      if(!e) e = shuffle(p)[0];
-      group.push({name:e.name,cat:e.cat});
-      localUsed.add(e.name); used.add(e.name);
+      const cat = S.balanced ? order[i % order.length] : null;
+      // candidate set, relaxing constraints only as needed so it never gets stuck
+      let cands = p.filter(e=> (!cat || e.cat===cat) && !localUsed.has(e.name));
+      if(!cands.length) cands = p.filter(e=> (!cat || e.cat===cat));       // allow repeat of a cat move
+      if(!cands.length) cands = p.filter(e=> !localUsed.has(e.name));      // any category, fresh
+      if(!cands.length) cands = p;                                          // anything
+      // difficulty mix: prefer a difficulty not already filling this block (cap 2 of a kind in 4)
+      const cap = Math.max(2, Math.ceil(S.perGroup/2));
+      const balanced = cands.filter(e=> (diffCount[e.diff]||0) < cap);
+      if(balanced.length) cands = balanced;
+      // prefer moves not yet used anywhere in the workout, for variety
+      const fresh = cands.filter(e=> !usedGlobal.has(e.name));
+      const palette = fresh.length ? fresh : cands;
+      const e = palette[Math.floor(Math.random()*palette.length)];
+      group.push({name:e.name,cat:e.cat,diff:e.diff,loc:e.loc,equip:e.equip});
+      localUsed.add(e.name); usedGlobal.add(e.name); diffCount[e.diff]=(diffCount[e.diff]||0)+1;
     }
     groups.push(group);
   }
@@ -667,7 +740,9 @@ function renderWorkout(){
     const li=el("div","exli");
     grp.forEach((ex,i)=>{
       const row=el("div","exrow",
-        `<div class="exn">${i+1}</div><div class="exname">${ex.name}</div><div class="excat cat-${ex.cat}">${CAT[ex.cat]}</div><div class="swapico">⇄</div>`);
+        `<div class="exn">${i+1}</div><div class="exname">${ex.name}</div>`+
+        `${ex.diff?`<div class="exdiff" style="color:${DIFFDOT[ex.diff]}">${DIFF[ex.diff]}</div>`:''}`+
+        `<div class="excat cat-${ex.cat}">${CAT[ex.cat]}</div><div class="swapico">⇄</div>`);
       row.title="Tap to swap";
       row.onclick=()=>openSwap(gi,i);
       li.appendChild(row);
@@ -704,12 +779,23 @@ function stepper(label,desc,key,min,max,step,unit){
   plus.onclick=()=>{ S[key]=Math.min(max,S[key]+step); paint(); store(); };
   box.append(minus,val,plus); s.appendChild(box); return s;
 }
-function toggleRow(label,desc,key){
+function toggleRow(label,desc,key,after){
   const s=el("div","set");
   s.innerHTML=`<div class="lab"><b>${label}</b><span>${desc}</span></div>`;
   const t=el("button","toggle"); t.setAttribute("aria-pressed",!!S[key]);
-  t.onclick=()=>{ S[key]=!S[key]; t.setAttribute("aria-pressed",!!S[key]); store(); };
+  t.onclick=()=>{ S[key]=!S[key]; t.setAttribute("aria-pressed",!!S[key]); store(); if(after) after(); };
   s.appendChild(t); return s;
+}
+function locRow(){
+  const s=el("div","set");
+  s.innerHTML=`<div class="lab"><b>Where are you today?</b><span>Only moves you can do there get picked</span></div>`;
+  const sel=document.createElement("select");
+  sel.style.cssText="flex:0 0 auto;max-width:54%;background:var(--surface2);border:1px solid var(--edge);color:var(--cream);border-radius:10px;padding:11px;font-family:var(--f);font-size:14px";
+  [["track","Kezar Track"],["kupper","Kezar Upper"],["gym","Gym"],["museum","Science Museum"],["any","Anywhere"]].forEach(([val,label])=>{
+    const o=document.createElement("option"); o.value=val; o.textContent=label; if(S.loc===val)o.selected=true; sel.appendChild(o);
+  });
+  sel.onchange=()=>{ S.loc=sel.value; generate(); render(); toast("New circuit · "+LOC[S.loc]); };
+  s.appendChild(sel); return s;
 }
 function cleanVoiceName(n){
   return n.replace(/\s*\((?:United States|United Kingdom|Australia|en[-_][A-Z]{2})\)/gi,"").trim();
@@ -734,6 +820,16 @@ function voiceRow(){
 
 function renderSettings(){
   const v=V(); v.innerHTML="";
+
+  const c0=el("div","card");
+  c0.appendChild(el("div","pad eyebrow","Today's session"));
+  c0.appendChild(el("hr","hr"));
+  c0.appendChild(locRow());
+  c0.appendChild(toggleRow("Include equipment moves","Mat, bands, weights — off = bodyweight only","includeEquip", ()=>{ generate(); render(); }));
+  const c0hint=el("div","pad muted"); c0hint.style.fontSize="12px"; c0hint.style.borderTop="1px solid var(--edge)";
+  c0hint.textContent="New circuits only use moves you can do at today's spot, and difficulty is mixed within each block.";
+  c0.appendChild(c0hint);
+  v.appendChild(c0);
 
   const c1=el("div","card");
   c1.appendChild(el("div","pad eyebrow","Timing"));
@@ -787,12 +883,15 @@ function renderSettings(){
 function renderLibrary(){
   const v=V(); v.innerHTML="";
 
-  const top=el("div","card");
-  top.appendChild(toggleRow("Include equipment moves","Pull-ups, bands, cones, sprints, weights","includeEquip"));
+  const top=el("div","card"); top.style.padding="14px";
+  top.innerHTML=`<div class="eyebrow" style="margin-bottom:6px">Exercise library · ${LIB.length} moves</div>
+    <div class="muted" style="font-size:13px">Toggle any move off to keep it out of your circuits. A dot shows difficulty:
+    <b style="color:${DIFFDOT.easy}">easy</b> · <b style="color:${DIFFDOT.med}">medium</b> · <b style="color:${DIFFDOT.hard}">hard</b>.
+    Location & equipment are set per session in Settings.</div>`;
   v.appendChild(top);
 
   ["lower","cardio","upper","core"].forEach(cat=>{
-    const items=LIB.filter(e=>e.cat===cat && (S.includeEquip || !e.equip));
+    const items=LIB.filter(e=>e.cat===cat);
     if(!items.length) return;
     const c=el("div","card");
     const onCount=items.filter(e=>e.on).length;
@@ -801,8 +900,10 @@ function renderLibrary(){
     c.appendChild(head);
     const p=el("div","pool");
     items.forEach(e=>{
-      const chip=el("button","ex-chip "+cat, e.name + (e.equip?" ·":""));
+      const chip=el("button","ex-chip "+cat,
+        `<span class="dot" style="background:${DIFFDOT[e.diff]};width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:1px"></span>${e.name}`);
       chip.setAttribute("aria-pressed", e.on);
+      chip.title = DIFF[e.diff]+" · "+LOC[e.loc]+(e.equip!=='none'?" · needs "+e.equip:"");
       chip.onclick=()=>{ e.on=!e.on; chip.setAttribute("aria-pressed",e.on);
         head.querySelector("span:last-child").textContent=`${items.filter(x=>x.on).length}/${items.length} on`; store(); };
       p.appendChild(chip);
@@ -820,13 +921,13 @@ function renderLibrary(){
   addb.onclick=()=>{
     const name=inp.value.trim(); if(!name) return;
     if(LIB.some(e=>e.name.toLowerCase()===name.toLowerCase())){ toast("Already in the list."); return; }
-    LIB.push({name,cat:sel.value,equip:false,on:true,custom:true}); inp.value=""; store(); render(); toast("Added "+name);
+    LIB.push({name,cat:sel.value,loc:S.loc==='any'?'track':S.loc,equip:'none',diff:'med',on:true,custom:true}); inp.value=""; store(); render(); toast("Added "+name);
   };
   ar.append(inp,sel,addb); add.appendChild(ar); v.appendChild(add);
 
   const reset=el("button","btn ghost","Restore default exercise list");
   reset.onclick=()=>{ if(confirm("Reset the exercise list to defaults? Custom additions will be removed."))
-    { LIB=DEFAULT_EX.map(([name,cat,equip])=>({name,cat,equip:!!equip,on:!equip})); store(); render(); toast("Exercise list reset."); } };
+    { LIB=DEFAULT_EX.map(([name,cat,loc,equip,diff])=>({name,cat,loc,equip,diff,on:true})); store(); render(); toast("Exercise list reset."); } };
   v.appendChild(reset);
 }
 
@@ -839,7 +940,7 @@ function render(){
 }
 document.querySelectorAll("nav button").forEach(b=> b.onclick=()=>{ TAB=b.dataset.tab; window.scrollTo(0,0); render(); });
 
-const VERSION = "1.3";
+const VERSION = "1.4";
 const BUILD = "Dec 23, 2026";
 try{ document.getElementById("ver").textContent = "v"+VERSION; }catch(e){}
 restore(); render();
