@@ -364,6 +364,7 @@ function restore(){
     // v1.4 library migration: new attributes -> regenerate; default to all-equipment + Kezar Track
     if(S._lib!==4){ workout=null; S.loc=S.loc||"track"; S.includeEquip=true; S._lib=4; }
     if(!S._rest2){ S.rest=15; S.groupBreak=45; S._rest2=true; workout=null; }  // 15s between moves, 45s between blocks
+    if(!S._regen18){ workout=null; S._regen18=true; }  // clear any pre-hard-cap circuit so it regenerates under current rules
   }catch(e){}
 }
 function toast(m){ const t=document.getElementById("toast"); t.textContent=m; t.style.display="block";
@@ -981,7 +982,7 @@ function render(){
 }
 document.querySelectorAll("nav button").forEach(b=> b.onclick=()=>{ TAB=b.dataset.tab; window.scrollTo(0,0); render(); });
 
-const VERSION = "1.8";
+const VERSION = "1.9";
 const BUILD = "Dec 23, 2026";
 try{ document.getElementById("ver").textContent = "v"+VERSION; }catch(e){}
 restore(); render();
