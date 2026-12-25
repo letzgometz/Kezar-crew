@@ -334,7 +334,7 @@ const DIFFDOT = {easy:"#8FBF6A",med:"#F2A63C",hard:"#FF5A3C"};
 
 /* ===================== STATE ===================== */
 const DEFAULTS = { exLen:45, rest:15, groupBreak:45, countIn:10, rounds:3, perGroup:4, groups:3,
-  balanced:true, includeEquip:true, loc:"track", voice:true, sound:true, voiceName:"" };
+  balanced:true, includeEquip:true, loc:"track", voice:true, sound:true, voiceName:"", voiceMode:"me" };
 let S = Object.assign({}, DEFAULTS);
 let LIB = DEFAULT_EX.map(([name,cat,loc,equip,diff])=>({name,cat,loc,equip,diff,on:true}));
 let workout = null;         // array of groups -> array of {name,cat}
@@ -496,6 +496,28 @@ function primeSpeech(){
   try{ const u=new SpeechSynthesisUtterance(" "); u.volume=0; speechSynthesis.speak(u); primed=true; }catch(e){}
 }
 
+/* ============== CREW VOICE (recorded clips, with TTS fallback) ============== */
+function slug(s){ return s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,""); }
+const CONNECTOR_IDS = ["n1","n2","n3","n4","n5","begin","halfway","rest","nextup","getready","breather","w1done","w2done","w3done","w4done","w5done","w6done","complete","forthewin"];
+const CLIPSET = new Set([...CONNECTOR_IDS, ...DEFAULT_EX.map(e=>"ex-"+slug(e[0]))]);
+function exId(name){ return "ex-"+slug(name); }
+const voiceAudio = (typeof Audio!=="undefined") ? new Audio() : null;
+if(voiceAudio) voiceAudio.preload="auto";
+let voiceQueue=[];
+function playClips(ids){
+  if(!voiceAudio){ return; }
+  voiceQueue = ids.slice();
+  const step=()=>{ if(!voiceQueue.length) return; const id=voiceQueue.shift();
+    voiceAudio.onended=step; voiceAudio.onerror=step;
+    voiceAudio.src="voice/"+id+".m4a"; const p=voiceAudio.play(); if(p&&p.catch) p.catch(()=>step()); };
+  step();
+}
+// cue: in crew-voice mode, play the recorded clips in order IF every piece exists; otherwise speak the text
+function cue(ids, ttsText){
+  if(S.voiceMode==="me" && S.voice && voiceAudio && ids.length && ids.every(id=>CLIPSET.has(id))){ playClips(ids); }
+  else { say(ttsText); }
+}
+
 /* ===================== WAKE LOCK ===================== */
 let wake=null;
 async function lockScreen(){ try{ if("wakeLock" in navigator) wake=await navigator.wakeLock.request("screen"); }catch(e){} }
@@ -525,10 +547,10 @@ function enterSeg(seg, silentCountdown){
   run.className="on phase-"+(seg.type==="exercise"?"exercise":seg.type==="break"?"break":seg.type==="countin"?"countin":seg.type==="done"?"done":"rest");
   if(seg.type==="done"){ finishWorkout(); return; }
   // audio announce
-  if(seg.type==="exercise"){ beep(990,0.16,0.33); say("Begin"); }
-  else if(seg.type==="rest"){ const n=nextExName(); say("Rest." + (n?" Next up, "+n:"")); }
-  else if(seg.type==="break"){ const n=nextExName(); beep(440,0.2,0.25); say("Workout " + ((seg.g||0)+1) + " complete. Take a breather." + (n?" Next up, "+n:"")); }
-  else if(seg.type==="countin"){ const n=nextExName(); say("Get ready." + (n?" First up, "+n:"")); }
+  if(seg.type==="exercise"){ beep(990,0.16,0.33); cue(["begin"],"Begin"); }
+  else if(seg.type==="rest"){ const n=nextExName(); cue(n?["rest","nextup",exId(n)]:["rest"], "Rest." + (n?" Next up, "+n:"")); }
+  else if(seg.type==="break"){ const n=nextExName(); beep(440,0.2,0.25); const wd="w"+((seg.g||0)+1)+"done"; cue([wd,"breather"].concat(n?["nextup",exId(n)]:[]), "Workout " + ((seg.g||0)+1) + " complete. Take a breather." + (n?" Next up, "+n:"")); }
+  else if(seg.type==="countin"){ const n=nextExName(); cue(n?["getready","nextup",exId(n)]:["getready"], "Get ready." + (n?" First up, "+n:"")); }
   buildRunShell(seg);
 }
 function tick(){
@@ -541,22 +563,22 @@ function tick(){
   // halfway (skip if it would land inside the end countdown)
   if(seg.type==="exercise"){
     const half=Math.round(seg.dur/2);
-    if(remSec===half && half>5 && !R.fired.has("half")){ R.fired.add("half"); say("Halfway there"); beep(660,0.1,0.18); }
+    if(remSec===half && half>5 && !R.fired.has("half")){ R.fired.add("half"); cue(["halfway"],"Halfway there"); beep(660,0.1,0.18); }
   }
   // end-of-exercise countdown: spoken 5-4-3-2-1 + beeps
   if(seg.type==="exercise" && remSec>=1 && remSec<=5 && remSec<seg.dur && !R.fired.has("x"+remSec)){
     R.fired.add("x"+remSec);
     beep(remSec===1?780:540, 0.12, 0.26);
-    say(String(remSec));
+    cue(["n"+remSec], String(remSec));
     document.getElementById("run").classList.add("phase-final");
   }
-  // spoken 3-2-1 leading from a rest / break / count-in into the next exercise (then "Go!" fires as it starts)
+  // spoken 3-2-1 leading from a rest / break / count-in into the next exercise (then "Begin" fires as it starts)
   const nxt=R.sched[R.idx+1];
   const leadsToExercise = nxt && nxt.type==="exercise";
   if(seg.type!=="exercise" && leadsToExercise && remSec>=1 && remSec<=3 && !R.fired.has("c"+remSec)){
     R.fired.add("c"+remSec);
     beep(remSec===1?760:560, 0.12, 0.26);
-    say(String(remSec));
+    cue(["n"+remSec], String(remSec));
     document.getElementById("run").classList.add("phase-final");
   }
   updateRunFrame();
@@ -571,7 +593,7 @@ function advance(){
 function finishWorkout(){
   R.running=false; clearInterval(R.timer); unlockScreen();
   beep(680,0.14,0.3); setTimeout(()=>beep(880,0.16,0.3),150); setTimeout(()=>beep(1046,0.3,0.3),320);
-  say("Workout complete. For the win!");
+  cue(["complete","forthewin"],"Workout complete. For the win!");
   const run=document.getElementById("run"); run.className="on phase-done";
   run.innerHTML=`<div class="donewrap">
       <div class="d1">Workout<br>Complete</div>
@@ -807,6 +829,17 @@ function locRow(){
 function cleanVoiceName(n){
   return n.replace(/\s*\((?:United States|United Kingdom|Australia|en[-_][A-Z]{2})\)/gi,"").trim();
 }
+function voiceModeRow(){
+  const s=el("div","set");
+  s.innerHTML=`<div class="lab"><b>Use the crew voice</b><span>Eric's recorded voice — off = phone voice</span></div>`;
+  const t=el("button","toggle");
+  const paint=()=>t.setAttribute("aria-pressed", S.voiceMode==="me");
+  paint();
+  t.onclick=()=>{ S.voiceMode = (S.voiceMode==="me"?"phone":"me"); store(); paint();
+    if(voiceAudio && S.voiceMode==="me"){ voiceAudio.src="voice/begin.m4a"; voiceAudio.play().catch(()=>{}); } // prime within this tap
+    toast(S.voiceMode==="me"?"Using the recorded crew voice":"Using the phone voice"); };
+  s.appendChild(t); return s;
+}
 function voiceRow(){
   const s=el("div","set");
   s.innerHTML=`<div class="lab"><b>Voice</b><span>Pick the best one — ★ = more natural</span></div>`;
@@ -860,6 +893,7 @@ function renderSettings(){
   c3.appendChild(el("div","pad eyebrow","Audio"));
   c3.appendChild(el("hr","hr"));
   c3.appendChild(toggleRow("Voice coach","Calls exercises, halfway, countdown","voice"));
+  c3.appendChild(voiceModeRow());
   c3.appendChild(voiceRow());
   const refreshRow=el("div","set");
   refreshRow.innerHTML=`<div class="lab"><b>Don't see a downloaded voice?</b><span>iOS hides some from apps — tap to re-check</span></div>`;
@@ -871,7 +905,7 @@ function renderSettings(){
   const test=el("div","set");
   test.innerHTML=`<div class="lab"><b>Test audio</b><span>Tap to hear the current voice + a beep</span></div>`;
   const tb=el("button","btn ghost","Test"); tb.style.flex="0 0 auto"; tb.style.padding="11px 18px";
-  tb.onclick=()=>{ ensureAudio(); primeSpeech(); pickVoice(); beep(880,0.15,0.3); setTimeout(()=>say("Squats. Three, two, one, begin."),140); };
+  tb.onclick=()=>{ ensureAudio(); primeSpeech(); pickVoice(); if(voiceAudio){ voiceAudio.src="voice/begin.m4a"; voiceAudio.play().then(()=>{voiceAudio.pause();voiceAudio.currentTime=0;}).catch(()=>{}); } beep(880,0.15,0.3); setTimeout(()=>cue(["n3","n2","n1","begin"], "Three, two, one, begin."),220); };
   test.appendChild(tb); c3.appendChild(test);
   const tip=el("div","pad muted"); tip.style.fontSize="12.5px"; tip.style.lineHeight="1.5"; tip.style.borderTop="1px solid var(--edge)";
   tip.innerHTML=`<b style="color:var(--cream);font-weight:700">Want a more human voice?</b> The built-in phone voices are limited. On iPhone, download a better one free: <b>Settings → Accessibility → Spoken Content → Voices → English</b>, pick a voice marked “Enhanced” or “Premium” (e.g. Samantha, Ava, Zoe). Come back here and choose it in the Voice menu above — it’ll sound far more natural.`;
@@ -947,7 +981,7 @@ function render(){
 }
 document.querySelectorAll("nav button").forEach(b=> b.onclick=()=>{ TAB=b.dataset.tab; window.scrollTo(0,0); render(); });
 
-const VERSION = "1.7";
+const VERSION = "1.8";
 const BUILD = "Dec 23, 2026";
 try{ document.getElementById("ver").textContent = "v"+VERSION; }catch(e){}
 restore(); render();

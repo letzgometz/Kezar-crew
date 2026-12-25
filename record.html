@@ -90,7 +90,8 @@
   <div id="index"></div>
 
   <div class="exp">
-    <button class="btn" id="dl">⬇ Download all (0)</button>
+    <button class="btn" id="share">⇪ Share clips (0)</button>
+    <button class="btn" id="dl" style="background:var(--surface2);border-color:var(--edge);color:var(--cream);margin-top:8px">⬇ Or save to Files</button>
     <div style="text-align:center"><button class="danger" id="clear">Erase all recordings</button></div>
   </div>
 </div>
@@ -180,16 +181,32 @@ function paintIndex(){
   });
 }
 
-async function exportZip(){
-  if(typeof JSZip==='undefined'){ toast('Zip library still loading — try again in a second.'); return; }
-  toast('Building zip…');
+async function buildZip(){
   const zip=new JSZip(); const keys=await idbKeys(); const manifest={mime:MIME,phrases:{}};
   for(const ph of PHRASES){ if(keys.includes(ph.id)){ const v=await idbGet(ph.id); zip.file(ph.id+'.'+(v.ext||'m4a'), v.blob); manifest.phrases[ph.id]={say:ph.say,ext:v.ext||'m4a'}; } }
   zip.file('manifest.json', JSON.stringify(manifest,null,2));
-  const out=await zip.generateAsync({type:'blob'});
-  const a=document.createElement('a'); a.href=URL.createObjectURL(out); a.download='kezar-voice-clips.zip';
+  return await zip.generateAsync({type:'blob'});
+}
+async function shareZip(){
+  if(typeof JSZip==='undefined'){ toast('Zip library still loading — try again.'); return; }
+  toast('Building zip…');
+  const blob=await buildZip();
+  const file=new File([blob],'kezar-voice-clips.zip',{type:'application/zip'});
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file], title:'Kezar Crew voice clips'}); return; }
+    catch(e){ if(e && e.name==='AbortError') return; }
+  }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='kezar-voice-clips.zip';
   document.body.appendChild(a); a.click(); a.remove();
-  toast('Downloaded — send me kezar-voice-clips.zip');
+  toast('Saved — check Files ▸ Downloads');
+}
+async function exportZip(){
+  if(typeof JSZip==='undefined'){ toast('Zip library still loading — try again.'); return; }
+  toast('Building zip…');
+  const blob=await buildZip();
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='kezar-voice-clips.zip';
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('Saved — check Files ▸ Downloads');
 }
 
 /* ---- wire ---- */
